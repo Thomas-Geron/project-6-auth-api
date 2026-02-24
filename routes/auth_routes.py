@@ -1,4 +1,5 @@
 from flask import Blueprint, request, jsonify
+from services.auth_service import authenticate_user
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -24,3 +25,17 @@ def register():
     users.append(user)
 
     return jsonify({"message": "Usuário criado com sucesso"}), 201
+
+@auth_bp.route("/login", methods=["POST"])
+def login():
+    data = request.json
+
+    token = authenticate_user(
+        data.get("username"),
+        data.get("password")
+    )
+
+    if not token:
+        return jsonify({"error": "Credenciais inválidas"}), 401
+
+    return jsonify({"token": token})
